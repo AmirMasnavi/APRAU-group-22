@@ -16,3 +16,16 @@
 Regression predicts target_regression; classification predicts the existing three-label target_class. Do not manufacture binary classes or rename diagnosis codes without a key. Exclude both targets from either feature matrix. Current EDA uses all supplied rows; there is no untouched test set yet.
 
 Detailed field dictionary, quality evidence, cleaning choices, and target associations will be added after notebook execution. Preserve original files unchanged.
+
+## Long-decimal band in the minority records (established 2026-12-17, Task 6)
+This extends the decimal-precision artefact of `docs/eda_findings.md` §6. Here "long-decimal" means more than 4 decimal places.
+- In `salt_intake`, `ldl`, `alcohol_intake`, `diastolic_bp`, `systolic_bp`, `hdl` and `heart_rate`, 94–100% of the `HT` and `DI_HT` values are long-decimal, against 5–6% of the `DI_HY` values.
+- Every `HT` (117) and `DI_HT` (85) record has at least one such value. Only 100 of the 1,798 `DI_HY` records do.
+- The long-decimal values sit in a very narrow band at the common median (for example, `systolic_bp` from 132.49 to 136.91). Their standard deviation is 2–4% of that of `DI_HY`.
+- They repeat. `HT` has only 38 distinct combinations of the seven columns and `DI_HT` only 35, against 1,744 for `DI_HY`. 73 `DI_HY` records repeat a minority combination exactly. The values look imputed or generated, not measured.
+- Weaker versions of the same signature:
+  - `sleep_hours`, `cholesterol` and `triglycerides`: 67–100% long-decimal in the minority classes, 3–6% in `DI_HY`;
+  - `HbA1c_level` has the reverse pattern (72% in `DI_HY`, 17–19% in the minority classes);
+  - `crp_level`, `homocysteine_level` and `plasma_value` have equal precision in every class.
+- With the 75/25 stratified split of seed 22, the test set is not independent for the minority classes: 24 of the 29 `HT` and 12 of the 21 `DI_HT` test records repeat a training combination of the same class.
+- Consequence: flexible models can learn the band instead of the class. The Task 6 GAM misclassifies 75 of the 80 long-decimal `DI_HY` training records. Linear models cannot use a band in the middle of the range.
