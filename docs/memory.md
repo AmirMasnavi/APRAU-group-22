@@ -89,6 +89,21 @@ Initial CSV SHA-256 recorded in data.md; assignment text read in full. Draft not
 - `02_regression_en.ipynb` was created (it did not exist before); it reproduces the PT numbers exactly.
 - Seed is 22 everywhere (`SEED` in parts 2–3, `RANDOM_STATE` in parts 1 and 4).
 
+## 2026-11-17 — Feature selection rewritten around the one-standard-error rule
+
+- After the assessment, the professor asked for the **1-SE rule** to pick C with the fewest predictors.
+  Section 23 of both merged notebooks was rewritten around it (Lasso only, 30-point path). See
+  `docs/feature_selection.md` §8 for the numbers. **My earlier advice to avoid the rule because it is
+  not in the slides is void — do not revert it.**
+- The old §23 (two cut points chosen by eye, 11/15/29 variables, three penalties each) is **gone**.
+  The claim "reducing to 15 variables improves the F1" was based on a **selection-biased CV estimate**
+  and is also gone; the section now leads with the **test set**.
+- **`class_weight='balanced'` cannot be combined with the Lasso path.** Re-tested 2026-11-17 with
+  max_iter up to 300000 and tol up to 1e-2: **8 of 8 failed to converge**, on top of the earlier 12.
+  Total 20/20. Balancing stays confined to §24 with `lbfgs`/L2. Do not try again.
+- The standalone `05_feature_selection*.ipynb` were **not** updated and still contain the old §8
+  (two cut points). They are out of sync with the merged notebooks.
+
 ## 2026-12-17 — Task 6 (GAM) notebook
 
 - **`notebooks/06_gam_en.ipynb`** (English, 53 cells) answers Task 6 of assignment v2.0. The v2.0 PDF is not in the repo; the repo only has `Trabalho_APRAU_2026_27_step1.pdf`.
