@@ -88,3 +88,23 @@ Initial CSV SHA-256 recorded in data.md; assignment text read in full. Draft not
 - The merged notebooks were renamed by the user to `00_trabalho_1.ipynb` (PT) and `00_assignment_1.ipynb` (EN).
 - `02_regression_en.ipynb` was created (it did not exist before); it reproduces the PT numbers exactly.
 - Seed is 22 everywhere (`SEED` in parts 2–3, `RANDOM_STATE` in parts 1 and 4).
+
+## 2026-12-17 — Task 6 (GAM) notebook
+
+- **`notebooks/06_gam_en.ipynb`** (English, 53 cells) answers Task 6 of assignment v2.0. The v2.0 PDF is not in the repo; the repo only has `Trabalho_APRAU_2026_27_step1.pdf`.
+  - It uses the 27 variables of the Task 5 one-standard-error rule, with `age` and `heart_rate` removed.
+  - The 75/25 stratified split with seed 22 is the same as in Part 4.
+  - Model: `pygam` `LogisticGAM` with balanced weights. λ is chosen per class by 5-fold CV on AP over `logspace(-1, 4, 11)`, admissible only without divergence: DI_HY 31.6, HT 10, DI_HT 316.
+- **6.1:** DI_HT vs rest is the selected hypothesis, with the lowest CV AP (0.467).
+- **6.2:**
+  - The non-linearity test is ΔAIC > 2 on an *unweighted* refit; the weighted AIC is inflated.
+  - Results: 6 non-linear (the band columns), 3 linear (`HbA1c_level`, `crp_level`, `triglycerides`), 6 with no evidence, and only `education_level` among the categoricals.
+- **6.3:**
+  - The GAM beats Logistic Regression: CV ROC AUC 0.963 vs 0.848; on the test set it finds 20/21 DI_HT with 35 false alarms, against 14/21 with 73.
+  - The gain comes from the long-decimal band (see `docs/data.md`). Splines on the six band columns alone reproduce it, and no part of it could be attributed to a genuine non-linear effect.
+  - Paired comparisons use the corrected resampled t-test.
+- **requirements:** `pygam==0.12.0` requires `scipy<1.17`, so scipy is pinned to 1.16.3.
+  - The notebook was also run with scipy 1.18.1: the outputs were identical except pygam's approximate p-values for a few categorical terms (third decimal).
+  - The other notebooks were not re-run with 1.16.3.
+- **Run:** `cd notebooks && jupyter nbconvert --to notebook --execute --inplace 06_gam_en.ipynb`, about 10 minutes.
+- **Next steps for Tasks 7, 8 and 10:** remove `salt_intake`, `ldl`, `alcohol_intake`, `diastolic_bp`, `systolic_bp` and `hdl` as a sensitivity check, and inspect how the long-decimal records are classified. Task 11 should report both GAM versions.
