@@ -29,3 +29,13 @@ This extends the decimal-precision artefact of `docs/eda_findings.md` §6. Here 
   - `crp_level`, `homocysteine_level` and `plasma_value` have equal precision in every class.
 - With the 75/25 stratified split of seed 22, the test set is not independent for the minority classes: 24 of the 29 `HT` and 12 of the 21 `DI_HT` test records repeat a training combination of the same class.
 - Consequence: flexible models can learn the band instead of the class. The Task 6 GAM misclassifies 75 of the 80 long-decimal `DI_HY` training records. Linear models cannot use a band in the middle of the range.
+
+## Correlation structure seen by PCA (established 2026-12-17, Task 9)
+
+- On the 39 standardized columns of the 29 candidate variables (training set), the eigenvalues are almost flat:
+  the first component explains 6.5% and 90% needs 28 components.
+- Every pair of columns with |r| >= 0.3 is either a variable and its discretization or two categories of the same
+  variable. Among the 721 pairs from different variables, the largest is `crp_level` / `bmi_level_Underweight`,
+  r = -0.215.
+- With `systolic_index` and `age_normalized` added back, PCA finds two eigenvalues equal to zero. `ldl_alternative`
+  is not detected, because a row permutation is uncorrelated with the original.

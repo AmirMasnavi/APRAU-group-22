@@ -123,3 +123,28 @@ Initial CSV SHA-256 recorded in data.md; assignment text read in full. Draft not
   - The other notebooks were not re-run with 1.16.3.
 - **Run:** `cd notebooks && jupyter nbconvert --to notebook --execute --inplace 06_gam_en.ipynb`, about 10 minutes.
 - **Next steps for Tasks 7, 8 and 10:** remove `salt_intake`, `ldl`, `alcohol_intake`, `diastolic_bp`, `systolic_bp` and `hdl` as a sensitivity check, and inspect how the long-decimal records are classified. Task 11 should report both GAM versions.
+
+## 2026-12-17 — Task 9 (PCA) notebook
+
+- **`notebooks/09_pca_en.ipynb`** (English, 46 cells) answers Task 9 of assignment v2.0.
+  - 9.1 and 9.2: PCA on the 29 candidate variables of Part 4 (39 encoded columns), standardized and fitted on the
+    training set only. Parallel analysis (200 shuffles, 95th percentile) keeps **15 components, 60.5%** of the
+    variance. Kaiser gives 18, 80% gives 23, 90% gives 28; the scree plot has no usable elbow.
+  - 9.3: the models are retrained on the PCA of the **27 variables of Task 5** (37 columns), where parallel analysis
+    again keeps 15 components. The two best models by CV macro F1 on the 27 variables are the Random Forest
+    (0.856, the final Task 7 configuration: 500 trees, `max_features='sqrt'`, `min_samples_leaf=1`) and the SVM (0.817); the GAM (0.763) and Logistic
+    Regression are included as controls.
+- **Results:**
+  - The first components are the encoding: each variable with its discretization (`bmi`/`bmi_level`, `age`/`age_level`,
+    `ldl`/`high_ldl_cholesterol`) and categories of the same variable. No pair of different variables reaches
+    |r| = 0.3.
+  - `HbA1c_level` keeps only 32.0% of its variance in the 15 components (7th lowest of 39).
+  - Test macro F1, retuned with the same grid on both inputs: RF 0.776 on the variables vs 0.677 on 15 components;
+    SVM 0.729 vs 0.691; GAM 0.776 vs 0.597. With all components, LR and SVM give identical predictions (rotation),
+    while RF and GAM still lose. No model improves with PCA. Paired CV (same folds, corrected t-test): the loss is
+    significant for RF (p 0.016), GAM and LR, but not for the retuned SVM (3 of 5 folds, p 0.41). On the test set
+    McNemar is significant only for GAM and LR.
+  - With the six band columns removed on both sides, PCA still costs RF 0.13 CV macro F1, so the loss is not the
+    artefact.
+- **Run:** `cd notebooks && python` with `nbclient` (`nbconvert` is not installed in `.venv`), about 3.5 minutes.
+  Outputs are deterministic across reruns.
